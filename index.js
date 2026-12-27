@@ -1,0 +1,11 @@
+require('dotenv').config();
+const express=require('express'); const cors=require('cors'); const path=require('path');
+const connectDB=require('./config/db');
+const app=express();
+app.use(cors({origin:process.env.CLIENT_URL||'http://localhost:5173'})); app.use(express.json({limit:'2mb'}));
+app.use('/uploads',express.static(path.join(__dirname,'uploads')));
+app.get('/api/health',(req,res)=>res.json({status:'ok',app:'MediConnect API'}));
+app.use('/api',require('./routes/api'));
+app.use((err,req,res,next)=>{console.error(err);res.status(err.status||500).json({message:err.message||'Internal server error'});});
+const PORT=process.env.PORT||8000;
+connectDB().then(()=>app.listen(PORT,()=>console.log(`MediConnect API running at http://localhost:${PORT}`))).catch(err=>{console.error('Database connection failed:',err.message);process.exit(1);});
